@@ -20,83 +20,37 @@ import {propTypes, defaultProps} from './Collapsible.props';
 import './Collapsible.scss';
 
 export const Collapsible = ({expanded: expandedProp, defaultExpanded, children, onTransitionEnd, onChange, ...props}) => {
-    // Support both controlled and uncontrolled modes
     const isControlled = expandedProp !== undefined;
     const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
     const expanded = isControlled ? expandedProp : internalExpanded;
-
     const [{motion, height}, setState] = useState({motion: '', height: expanded ? 'auto' : 0});
-    const hasChildren = !!React.Children.count(children);
     const contentRef = useRef();
     const mounted = useRef();
-
     const handleOnTransitionEnd = useCallback(e => {
-        // 'transform' is the longest transition property out of multiple ones
         if (e.propertyName === 'transform') {
             setState(state => ({...state, motion: '', height: state.height ? 'auto' : 0}));
             onTransitionEnd(e);
         }
     }, [onTransitionEnd]);
-
-    /**
-     * Toggle the expanded state (only works in uncontrolled mode)
-     */
     const toggle = useCallback(() => {
-        if (!isControlled) {
-            const newExpanded = !internalExpanded;
-            setInternalExpanded(newExpanded);
-            if (typeof onChange === 'function') {
-                onChange(newExpanded);
-            }
-        }
-    }, [isControlled, internalExpanded, onChange]);
-
-    /**
-     * Set the expanded state (only works in uncontrolled mode)
-     */
-    const setExpanded = useCallback((value) => {
-        if (!isControlled) {
-            setInternalExpanded(value);
-            if (typeof onChange === 'function') {
-                onChange(value);
-            }
-        }
+        if (!isControlled) { setInternalExpanded(v => { const n = !v; onChange?.(n); return n; }); }
     }, [isControlled, onChange]);
-
     useEffect(() => {
-        mounted.current && setState({
-            height: contentRef.current.clientHeight, // if was "auto" - measure again and change
-            motion: expanded ? 'expanding' : 'collapsing',
-        });
-
+        mounted.current && setState({height: contentRef.current.clientHeight, motion: expanded ? 'expanding' : 'collapsing'});
         mounted.current = true;
     }, [expanded]);
-
-    useEffect(() => {
-        // forces repaint so the next part will only take affect after previous height
-        // change and not have React merge both setStates
-        document.body.scrollTop;
-
-        if (motion === 'collapsing')
-            setState(state => ({...state, height: 0}))
-    }, [motion]);
-
+    useEffect(() => { document.body.scrollTop; if (motion === 'collapsing') setState(s => ({...s, height: 0})); }, [motion]);
+    const hasChildren = !!React.Children.count(children);
     return (
         <div {...props} className={classNames('collapsible', motion, {expanded: expanded && !motion}, props.className)}
             data-expanded={expanded} onClick={props.onClick || toggle}>
-            {hasChildren && (
-                <div
-                    className='content-wrapper'
-                    onTransitionEnd={handleOnTransitionEnd}
-                    style={{height}}>
-                    <div className='content' ref={contentRef}>{children}</div>
-                </div>
-            )}
+            {hasChildren && <div className='content-wrapper' onTransitionEnd={handleOnTransitionEnd} style={{height}}>
+                <div className='content' ref={contentRef}>{children}</div>
+            </div>}
         </div>
     );
 };
 
-// Attach toggle and setExpanded methods for external access via ref
 Collapsible.propTypes = propTypes;
 Collapsible.defaultProps = defaultProps;
 
