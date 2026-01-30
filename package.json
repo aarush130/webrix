@@ -55,7 +55,8 @@
   "overrides": {
     "enzyme": {
       "cheerio": "1.0.0-rc.12"
-    }
+    },
+    "@types/babel__traverse": "7.18.5"
   },
   "dependencies": {
     "@babel/runtime": "7.16.7",
