@@ -21,13 +21,23 @@ import {useCallback, useState} from 'react';
  * to update it: setTrue, setFalse, toggle, setValue.
  *
  * @param initial The initial state value
- * @returns {{value: boolean, setTrue: (function(): void), setFalse: (function(): void), setValue: React.Dispatch<React.SetStateAction<boolean>>, toggle: (function(): void)}}
+ * @returns {{value: boolean, setTrue: (function(): void), setFalse: (function(): void), setValue: React.Dispatch<React.SetStateAction<boolean>>, toggle: (function(boolean=): void)}}
  */
 export const useBooleanState = (initial = false) => {
     const [value, setValue] = useState(initial);
-    const setTrue = useCallback(() => setValue(true), [setValue]);
-    const setFalse = useCallback(() => setValue(false), [setValue]);
-    const toggle = useCallback(() => setValue(!value), [setValue, value]);
+    const setTrue = useCallback(() => setValue(true), []);
+    const setFalse = useCallback(() => setValue(false), []);
+    /**
+     * Toggle the boolean value. Optionally pass a force argument to set a specific value.
+     * @param {boolean} [force] - If provided, sets the value to this instead of toggling
+     */
+    const toggle = useCallback((force) => {
+        if (typeof force === 'boolean') {
+            setValue(force);
+        } else {
+            setValue(v => !v);
+        }
+    }, []);
     return {value, setTrue, setFalse, toggle, setValue};
 };
 
@@ -36,7 +46,7 @@ export const useBooleanState = (initial = false) => {
  * to update it: focus, blur, toggle and setFocused.
  *
  * @param {boolean} initial The initial state value
- * @return {{hide: (function(): void), visible: boolean, show: (function(): void), toggle: (function(): void), setVisible: (function(): void)}}
+ * @return {{blur: (function(): void), focused: boolean, focus: (function(): void), toggle: (function(boolean=): void), setFocused: (function(): void)}}
  */
 export const useFocusabilityState = (initial = false) => {
     const {value, setTrue, setFalse, toggle, setValue} = useBooleanState(initial);
@@ -48,7 +58,7 @@ export const useFocusabilityState = (initial = false) => {
  * to update it: show, hide, toggle and setVisible.
  *
  * @param {boolean} initial The initial state value
- * @return {{hide: (function(): void), visible: boolean, show: (function(): void), toggle: (function(): void), setVisible: (function(): void)}}
+ * @return {{hide: (function(): void), visible: boolean, show: (function(): void), toggle: (function(boolean=): void), setVisible: (function(): void)}}
  */
 export const useVisibilityState = (initial = false) => {
     const {value, setTrue, setFalse, toggle, setValue} = useBooleanState(initial);

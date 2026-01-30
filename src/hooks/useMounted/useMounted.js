@@ -16,17 +16,35 @@
 
 import {useEffect, useRef} from 'react';
 
+/**
+ * Returns a ref object whose `.current` property is `true` after mount
+ * and `false` after unmount. Useful for checking mount status in async callbacks.
+ *
+ * @returns {{current: boolean}} A ref that tracks mounted state
+ */
 export const useMounted = () => {
     const mounted = useRef(false);
     useEffect(() => {
         mounted.current = true;
-        return () => mounted.current = false;
+        return () => {
+            mounted.current = false;
+        };
     }, []);
-    return mounted.current;
+    return mounted;
 };
 
+/**
+ * Returns a ref object whose `.current` property is `true` after unmount.
+ * Useful for checking unmount status in async callbacks.
+ *
+ * @returns {{current: boolean}} A ref that tracks unmounted state
+ */
 export const useUnmounted = () => {
     const unmounted = useRef(false);
-    useEffect(() => () => {unmounted.current = true}, []);
-    return unmounted.current;
+    useEffect(() => {
+        return () => {
+            unmounted.current = true;
+        };
+    }, []);
+    return unmounted;
 };

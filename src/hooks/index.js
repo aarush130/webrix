@@ -10,3 +10,5 @@ export {default as useThrottle} from './useThrottle';
 export {default as useObject} from './useObject';
 export {default as usePrevious} from './usePrevious';
 export {default as useTimeout} from './useTimeout';
+export {default as useResizeObserver} from './useResizeObserver';
+export {default as useDepEffect} from './useDepEffect';

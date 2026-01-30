@@ -18,12 +18,20 @@ import {bool, func, node} from 'prop-types';
 import {noop} from 'utility/memory';
 
 export const propTypes = {
+    /** Controlled expanded state. If provided, the component operates in controlled mode. */
     expanded: bool,
+    /** Default expanded state for uncontrolled mode. */
+    defaultExpanded: bool,
+    /** Callback fired when the transition ends */
     onTransitionEnd: func,
+    /** Callback fired when expanded state changes (uncontrolled mode only) */
+    onChange: func,
     children: node.isRequired,
 };
 
 export const defaultProps = {
-    expanded: false,
+    expanded: undefined,
+    defaultExpanded: false,
     onTransitionEnd: noop,
+    onChange: undefined,
 };

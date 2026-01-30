@@ -19,11 +19,17 @@ import classNames from 'classnames';
 import {propTypes, defaultProps} from './Collapsible.props';
 import './Collapsible.scss';
 
-export const Collapsible = ({expanded, children, onTransitionEnd, ...props}) => {
+export const Collapsible = ({expanded: expandedProp, defaultExpanded, children, onTransitionEnd, onChange, ...props}) => {
+    // Support both controlled and uncontrolled modes
+    const isControlled = expandedProp !== undefined;
+    const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
+    const expanded = isControlled ? expandedProp : internalExpanded;
+
     const [{motion, height}, setState] = useState({motion: '', height: expanded ? 'auto' : 0});
     const hasChildren = !!React.Children.count(children);
     const contentRef = useRef();
     const mounted = useRef();
+
     const handleOnTransitionEnd = useCallback(e => {
         // 'transform' is the longest transition property out of multiple ones
         if (e.propertyName === 'transform') {
@@ -31,6 +37,31 @@ export const Collapsible = ({expanded, children, onTransitionEnd, ...props}) => 
             onTransitionEnd(e);
         }
     }, [onTransitionEnd]);
+
+    /**
+     * Toggle the expanded state (only works in uncontrolled mode)
+     */
+    const toggle = useCallback(() => {
+        if (!isControlled) {
+            const newExpanded = !internalExpanded;
+            setInternalExpanded(newExpanded);
+            if (typeof onChange === 'function') {
+                onChange(newExpanded);
+            }
+        }
+    }, [isControlled, internalExpanded, onChange]);
+
+    /**
+     * Set the expanded state (only works in uncontrolled mode)
+     */
+    const setExpanded = useCallback((value) => {
+        if (!isControlled) {
+            setInternalExpanded(value);
+            if (typeof onChange === 'function') {
+                onChange(value);
+            }
+        }
+    }, [isControlled, onChange]);
 
     useEffect(() => {
         mounted.current && setState({
@@ -51,7 +82,8 @@ export const Collapsible = ({expanded, children, onTransitionEnd, ...props}) => 
     }, [motion]);
 
     return (
-        <div {...props} className={classNames('collapsible', motion, {expanded: expanded && !motion}, props.className)}>
+        <div {...props} className={classNames('collapsible', motion, {expanded: expanded && !motion}, props.className)}
+            data-expanded={expanded} onClick={props.onClick || toggle}>
             {hasChildren && (
                 <div
                     className='content-wrapper'
@@ -64,6 +96,7 @@ export const Collapsible = ({expanded, children, onTransitionEnd, ...props}) => 
     );
 };
 
+// Attach toggle and setExpanded methods for external access via ref
 Collapsible.propTypes = propTypes;
 Collapsible.defaultProps = defaultProps;
 

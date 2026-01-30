@@ -14,19 +14,39 @@
  * limitations under the License.
  */
 
-import {useState, useRef, useEffect} from 'react';
+import {useState, useRef, useEffect, useCallback} from 'react';
 import {readResizeObserverEntry} from 'utility/rect';
 import {ResizeObserver} from 'utility/mocks';
 
-export default ref => {
+/**
+ * A hook that observes the dimensions of an element and returns its width and height.
+ * Optionally accepts a callback that will be called whenever the dimensions change.
+ *
+ * @param {React.RefObject} ref - A ref to the element to observe
+ * @param {Function} [onResize] - Optional callback called with dimensions on resize
+ * @returns {{width: number, height: number}} The current dimensions
+ */
+export default (ref, onResize) => {
     const [dimensions, setDimensions] = useState({width: 0, height: 0});
-    const observer = useRef(new ResizeObserver(entries => {
-        setDimensions(readResizeObserverEntry(entries[0]));
-    }));
+    
+    const handleResize = useCallback((entries) => {
+        const newDimensions = readResizeObserverEntry(entries[0]);
+        setDimensions(newDimensions);
+        if (typeof onResize === 'function') {
+            onResize(newDimensions);
+        }
+    }, [onResize]);
+
+    const observer = useRef(null);
+    
     useEffect(() => {
+        observer.current = new ResizeObserver(handleResize);
         const {current: obs} = observer;
-        obs.observe(ref.current);
+        if (ref.current) {
+            obs.observe(ref.current);
+        }
         return () => obs.disconnect();
-    }, [ref]);
+    }, [ref, handleResize]);
+    
     return dimensions;
 };

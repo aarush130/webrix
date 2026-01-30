@@ -3,8 +3,8 @@ import {act} from 'react-dom/test-utils';
 import {mount} from 'enzyme';
 import useDimensions, {__RewireAPI__ as rewireAPI} from './useDimensions';
 
-const Elem = () => {
-    const {width, height} = useDimensions({current: {}});
+const Elem = ({onResize}) => {
+    const {width, height} = useDimensions({current: {}}, onResize);
     return (
         <div>{width},{height}</div>
     );

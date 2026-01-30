@@ -81,4 +81,47 @@ describe('<Collapsible/>', () => {
             wrapper.unmount();
         });
     });
+
+    describe('Uncontrolled Mode', () => {
+        it('should support defaultExpanded prop', () => {
+            const wrapper = mount(<Collapsible defaultExpanded>foo</Collapsible>);
+            expect(wrapper.find('.collapsible.expanded')).toHaveLength(1);
+            wrapper.unmount();
+        });
+
+        it('should toggle on click in uncontrolled mode', () => {
+            const onChange = sinon.spy();
+            const wrapper = mount(<Collapsible onChange={onChange}>foo</Collapsible>);
+            
+            expect(wrapper.find('.collapsible').prop('data-expanded')).toBe(false);
+            
+            // Click to expand
+            wrapper.find('.collapsible').simulate('click');
+            expect(onChange.callCount).toEqual(1);
+            expect(onChange.calledWith(true)).toBe(true);
+            
+            wrapper.unmount();
+        });
+
+        it('should not toggle on click in controlled mode', () => {
+            const onChange = sinon.spy();
+            const wrapper = mount(<Collapsible expanded={false} onChange={onChange}>foo</Collapsible>);
+            
+            // Click should not change state in controlled mode
+            wrapper.find('.collapsible').simulate('click');
+            expect(onChange.callCount).toEqual(0);
+            
+            wrapper.unmount();
+        });
+
+        it('should use custom onClick when provided', () => {
+            const onClick = sinon.spy();
+            const wrapper = mount(<Collapsible onClick={onClick}>foo</Collapsible>);
+            
+            wrapper.find('.collapsible').simulate('click');
+            expect(onClick.callCount).toEqual(1);
+            
+            wrapper.unmount();
+        });
+    });
 });

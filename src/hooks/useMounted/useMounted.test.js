@@ -8,7 +8,7 @@ describe('useMounted()', () => {
         const Elem = () => {
             const mounted = useMounted();
             return (
-                <div className={`${mounted ? '' : 'un'}mounted`}/>
+                <div className={`${mounted.current ? '' : 'un'}mounted`}/>
             );
         };
         const wrapper = mount(<Elem/>);
@@ -22,6 +22,22 @@ describe('useMounted()', () => {
         expect(wrapper.find('.mounted').length).toEqual(1);
         expect(wrapper.find('.unmounted').length).toEqual(0);
     });
+
+    it('Should track mounted state in async callbacks', done => {
+        let mountedRef;
+        const Elem = () => {
+            mountedRef = useMounted();
+            return <div/>;
+        };
+        const wrapper = mount(<Elem/>);
+        expect(mountedRef.current).toBe(true);
+        wrapper.unmount();
+        // After unmount, the ref should be false
+        setTimeout(() => {
+            expect(mountedRef.current).toBe(false);
+            done();
+        }, 0);
+    });
 });
 
 describe('useUnmounted()', () => {
@@ -29,7 +45,7 @@ describe('useUnmounted()', () => {
         const Elem = () => {
             const unmounted = useUnmounted();
             return (
-                <div className={`${unmounted ? 'un' : ''}mounted`}/>
+                <div className={`${unmounted.current ? 'un' : ''}mounted`}/>
             );
         };
         const wrapper = mount(<Elem/>);
@@ -38,5 +54,21 @@ describe('useUnmounted()', () => {
         wrapper.setProps({foo: 'bar'}); // Force an update...
         expect(wrapper.find('.mounted').length).toEqual(1);
         expect(wrapper.find('.unmounted').length).toEqual(0);
+    });
+
+    it('Should track unmounted state in async callbacks', done => {
+        let unmountedRef;
+        const Elem = () => {
+            unmountedRef = useUnmounted();
+            return <div/>;
+        };
+        const wrapper = mount(<Elem/>);
+        expect(unmountedRef.current).toBe(false);
+        wrapper.unmount();
+        // After unmount, the ref should be true
+        setTimeout(() => {
+            expect(unmountedRef.current).toBe(true);
+            done();
+        }, 0);
     });
 });

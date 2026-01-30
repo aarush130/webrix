@@ -14,4 +14,6 @@
  * limitations under the License.
  */
 
-export const HIDDEN_PLACEMENT = {top: 0, left: 0, name: 'hidden'};
+// Use values that are extremely unlikely to be valid placements
+// This ensures that {top: 0, left: 0} can be used as a valid placement
+export const HIDDEN_PLACEMENT = {top: -9999, left: -9999, name: 'hidden'};

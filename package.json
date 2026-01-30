@@ -52,6 +52,11 @@
       "default": "./tools/*/index.js"
     }
   },
+  "overrides": {
+    "enzyme": {
+      "cheerio": "1.0.0-rc.12"
+    }
+  },
   "dependencies": {
     "@babel/runtime": "7.16.7",
     "classnames": "2.3.1"
@@ -94,7 +99,7 @@
     "rollup-plugin-postcss": "4.0.2",
     "rollup-plugin-terser": "7.0.2",
     "sass": "1.49.0",
-    "semantic-release": "19.0.2",
+    "semantic-release": "21.1.2",
     "sinon": "13.0.0",
     "typescript": "4.5.5"
   },
