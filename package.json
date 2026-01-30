@@ -56,6 +56,11 @@
     "@babel/runtime": "7.16.7",
     "classnames": "2.3.1"
   },
+  "overrides": {
+    "enzyme": {
+      "cheerio": "1.0.0-rc.12"
+    }
+  },
   "devDependencies": {
     "@babel/cli": "7.19.3",
     "@babel/core": "7.26.0",
